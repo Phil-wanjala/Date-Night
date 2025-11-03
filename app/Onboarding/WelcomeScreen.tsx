@@ -1,12 +1,8 @@
 // Import necessary components from react and react-native
-import { LinearGradient } from 'expo-linear-gradient'; // For bare React Native
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import React from 'react';
+import { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-// import Button from '../components/Button';
-
-
-// import LinearGradient from 'expo-linear-gradient'; // For Expo
 
 // Define your component
 const Welcome = () => {
@@ -17,6 +13,7 @@ const Welcome = () => {
         { id: 4, label: "At Home", emoji: "🏠" }
     ];
 
+    const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
 
     return (
         // The LinearGradient component is the root for the background gradient.
@@ -31,15 +28,43 @@ const Welcome = () => {
                     <Text style={styles.titleText3}>Find fun ideas for couples, friends, or small groups</Text>
                     <Text style={styles.titleText4}> What kind of night are you looking for?</Text>
                     <View style={styles.categoriesContainer}>
-                        {categories.map((category) => (
-                            <TouchableOpacity key={category.id} style={styles.categoryBox}>
-                                <Text style={styles.categoryEmoji}>{category.emoji}</Text>
-                                <Text style={styles.categoryLabel}>{category.label}</Text>
-                            </TouchableOpacity>
-                        ))}
+                        {categories.map((category) => {
+                            const isSelected = selectedCategoryId === category.id;
+                            return (
+                                <TouchableOpacity
+                                    onPress={() => setSelectedCategoryId(category.id)}
+                                    key={category.id}
+                                    style={styles.categoryBox}>
+                                    {isSelected ? (
+                                        <LinearGradient
+                                            colors={['#a829a2', '#e03a71']}
+                                            style={styles.categoryGradient}
+                                            start={{ x: 1, y: 0 }}
+                                            end={{ x: 0, y: 1 }}>
+                                            <Text style={[styles.categoryEmoji, styles.selectedCategoryText]}>{category.emoji}</Text>
+                                            <Text style={[styles.categoryLabel, styles.selectedCategoryText]}>{category.label}</Text>
+                                        </LinearGradient>
+                                    ) : (
+                                        <>
+                                            <Text style={styles.categoryEmoji}>{category.emoji}</Text>
+                                            <Text style={styles.categoryLabel}>{category.label}</Text>
+                                        </>
+                                    )}
+                                </TouchableOpacity>
+                            )
+                        })}
                     </View>
-                    <TouchableOpacity style={styles.button} onPress={() => router.navigate('../Onboarding/Onboarding2')}>
-                        <Text style={styles.buttonText}>Continue</Text>
+                    <TouchableOpacity
+                        style={[styles.button, !selectedCategoryId && styles.inactiveButton, { overflow: 'hidden' }]}
+                        onPress={() => router.navigate('../Onboarding/GroupTypeScreen')}
+                        disabled={!selectedCategoryId}>
+                        <LinearGradient
+                            colors={!selectedCategoryId ? ['#8d8d8daf', '#8d8d8daf'] : ['#a829a2', '#e03a71']}
+                            style={styles.buttonGradient}
+                            start={{ x: 1, y: 0 }}
+                            end={{ x: 0, y: 1 }}>
+                            <Text style={styles.buttonText}>Continue</Text>
+                        </LinearGradient>
                     </TouchableOpacity>
                 </View>
             </View>
@@ -63,10 +88,22 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         margin: 10,
-        padding: 10,
+        overflow: 'hidden', // Ensure gradient respects border radius
+    },
+    selectedCategoryBox: {
+        // This style is no longer needed as we use LinearGradient for selection
     },
     categoryEmoji: {
         fontSize: 40,
+    },
+    categoryGradient: {
+        width: '100%',
+        height: '100%',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    selectedCategoryText: {
+        color: '#ffffff',
     },
     categoryLabel: {
         fontSize: 18,
@@ -116,10 +153,14 @@ const styles = StyleSheet.create({
     },
     button: {
         alignItems: 'center',
-        backgroundColor: '#ee63cbff',
         width: 300,
         height: 60,
         borderRadius: 15,
+        justifyContent: 'center',
+    },
+    buttonGradient: {
+        width: '100%',
+        height: '100%',
         justifyContent: 'center',
     },
     buttonText: {
@@ -128,6 +169,9 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         fontSize: 26,
     },
+    inactiveButton: {
+        backgroundColor: '#8d8d8daf',
+    }
 
 });
 
